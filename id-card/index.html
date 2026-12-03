@@ -132,8 +132,8 @@ window.onload = function() {
     document.getElementById("college").value =
         localStorage.getItem("idCollege") || defaultCollege;
 
-    document.getElementById("idno").value =
-        localStorage.getItem("idNumber") || defaultId;
+    // ID number permanently fixed
+    document.getElementById("idno").value = defaultId;
 
     let savedPhoto = localStorage.getItem("idPhoto");
 
@@ -145,13 +145,12 @@ window.onload = function() {
 };
 
 
-// ID Card generate + information save
+// ID Card generate
 function generate() {
 
     let name = document.getElementById("name").value;
     let course = document.getElementById("course").value;
     let college = document.getElementById("college").value;
-    let idno = document.getElementById("idno").value;
 
     document.getElementById("cName").innerText =
         name || defaultName;
@@ -162,14 +161,13 @@ function generate() {
     document.getElementById("cCollege").innerText =
         college || defaultCollege;
 
-    document.getElementById("cId").innerText =
-        idno || defaultId;
+    // ID number permanently fixed
+    document.getElementById("cId").innerText = defaultId;
 
     // Information browser me save
     localStorage.setItem("idName", name);
     localStorage.setItem("idCourse", course);
     localStorage.setItem("idCollege", college);
-    localStorage.setItem("idNumber", idno);
 }
 
 
