@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCII Portrait</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background:red#050505;
+    color: red;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    text-align: left;
+    width: 95%;
+    max-width: 900px;
+}
+
+h1 {
+    font-size: 50px;
+    margin-bottom: 10px;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    color: #888;
+    margin-bottom: 25px;
+}
+
+video {
+    display: none;
+}
+
+canvas {
+    width: 100%;
+    max-width: 800px;
+    background: black;
+    border: 1px solid #222;
+    border-radius: 10px;
+}
+
+button {
+    background: white;
+    color: black;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    margin: 20px 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #cccccc;
+}
+
+.footer {
+    color: #555;
+    margin-top: 15px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>ASCII PORTRAIT</h1>
+    <p class="subtitle">Your camera, transformed into digital art.</p>
+
+    <video id="video" autoplay playsinline></video>
+
+    <canvas id="canvas"></canvas>
+
+    <div>
+        <button onclick="startCamera()">Start Camera</button>
+        <button onclick="stopCamera()">Stop Camera</button>
+    </div>
+
+    <p class="footer">REAL-TIME PIXEL ART • MADE WITH JAVASCRIPT</p>
+
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let camera = null;
+let animationId = null;
+
+const characters = " .:-=+*#%@";
+
+async function startCamera() {
+    try {
+        camera = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user"
+            },
+            audio: false
+        });
+
+        video.srcObject = camera;
+        await video.play();
+
+        canvas.width = 480;
+        canvas.height = 640;
+
+        drawASCII();
+
+    } catch (error) {
+        alert("Camera access nahi mil paya. Camera permission allow karo.");
+        console.log(error);
+    }
+}
+
+function drawASCII() {
+    if (!camera || video.readyState < 2) {
+        animationId = requestAnimationFrame(drawASCII);
+        return;
+    }
+
+    const width = 120;
+    const height = 160;
+
+    const offscreen = document.createElement("canvas");
+    offscreen.width = width;
+    offscreen.height = height;
+
+    const offCtx = offscreen.getContext("2d");
+
+    // Mirror camera like a selfie
+    offCtx.translate(width, 0);
+    offCtx.scale(-1, 1);
+
+    offCtx.drawImage(video, 0, 0, width, height);
+
+    offCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+    const imageData = offCtx.getImageData(
+        0, 0, width, height
+    );
+
+    const pixels = imageData.data;
+
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const cellWidth = canvas.width / width;
+    const cellHeight = canvas.height / height;
+
+    ctx.font = "5px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+
+            const index = (y * width + x) * 4;
+
+            const r = pixels[index];
+            const g = pixels[index + 1];
+            const b = pixels[index + 2];
+
+            // Convert RGB into brightness
+            const brightness =
+                (r * 0.299 + g * 0.587 + b * 0.114);
+
+            const charIndex = Math.floor(
+                brightness / 256 * characters.length
+            );
+
+            const character =
+                characters[Math.min(charIndex, characters.length - 1)];
+
+            // Black and white ASCII effect
+            const color = Math.floor(brightness);
+
+            ctx.fillStyle = "red"
+
+
+            ctx.fillText(
+                character,
+                x * cellWidth,
+                y * cellHeight
+            );
+        }
+    }
+
+    animationId = requestAnimationFrame(drawASCII);
+}
+
+function stopCamera() {
+    if (camera) {
+        camera.getTracks().forEach(track => track.stop());
+        camera = null;
+    }
+
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+    }
+
+    video.srcObject = null;
+
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+</script>
+
+</body>
+</html>
