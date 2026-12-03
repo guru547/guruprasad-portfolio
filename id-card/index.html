@@ -91,13 +91,13 @@ button {
 
 <div class="card" id="card">
 
-<h2 id="cCollege">College Name</h2>
+<h2 id="cCollege">SRIMT Lucknow</h2>
 
-<img id="cPhoto" src="https://placehold.co/100x100">
+<img id="cPhoto" src="profile.jpg">
 
-<h3 id="cName">Student Name</h3>
+<h3 id="cName">Guru Prasad</h3>
 
-<p id="cCourse">Course</p>
+<p id="cCourse">B.Tech CSE</p>
 
 <p id="cId">ID Number</p>
 
@@ -113,20 +113,27 @@ button {
 
 <script>
 
-// Page load hone par saved information wapas lana
+// Default information
+const defaultName = "Guru Prasad";
+const defaultCourse = "B.Tech CSE";
+const defaultCollege = "SRIMT Lucknow";
+const defaultId = "Your ID Number";
+
+
+// Page load hone par information lana
 window.onload = function() {
 
     document.getElementById("name").value =
-        localStorage.getItem("idName") || "";
+        localStorage.getItem("idName") || defaultName;
 
     document.getElementById("course").value =
-        localStorage.getItem("idCourse") || "";
+        localStorage.getItem("idCourse") || defaultCourse;
 
     document.getElementById("college").value =
-        localStorage.getItem("idCollege") || "";
+        localStorage.getItem("idCollege") || defaultCollege;
 
     document.getElementById("idno").value =
-        localStorage.getItem("idNumber") || "";
+        localStorage.getItem("idNumber") || defaultId;
 
     let savedPhoto = localStorage.getItem("idPhoto");
 
@@ -147,16 +154,16 @@ function generate() {
     let idno = document.getElementById("idno").value;
 
     document.getElementById("cName").innerText =
-        name || "Student Name";
+        name || defaultName;
 
     document.getElementById("cCourse").innerText =
-        course || "Course";
+        course || defaultCourse;
 
     document.getElementById("cCollege").innerText =
-        college || "College Name";
+        college || defaultCollege;
 
     document.getElementById("cId").innerText =
-        idno || "ID Number";
+        idno || defaultId;
 
     // Information browser me save
     localStorage.setItem("idName", name);
@@ -180,7 +187,6 @@ document.getElementById("photo").onchange = function(event) {
             document.getElementById("cPhoto").src =
                 reader.result;
 
-            // Photo browser me save
             localStorage.setItem("idPhoto", reader.result);
         };
 
