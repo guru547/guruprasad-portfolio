@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ID Card Generator</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #e0e7ff;
+    text-align: center;
+    padding: 30px;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    max-width: 400px;
+    margin: auto;
+    border-radius: 15px;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 7px;
+}
+
+button {
+    padding: 12px;
+    margin: 8px;
+    background: blue;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.card {
+    background: white;
+    border: 3px solid navy;
+    width: 280px;
+    margin: 25px auto;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.card h2 {
+    background: navy;
+    color: white;
+    padding: 12px;
+}
+
+.card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #card, #card * {
+        visibility: visible;
+    }
+
+    #card {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>ID Card Generator</h1>
+
+<input id="name" placeholder="Enter Name">
+<input id="course" placeholder="Enter Course">
+<input id="college" placeholder="Enter College">
+<input id="idno" placeholder="Enter ID Number">
+
+<input type="file" id="photo" accept="image/*">
+
+<button onclick="generate()">Generate ID Card</button>
+
+<div class="card" id="card">
+
+<h2 id="cCollege">College Name</h2>
+
+<img id="cPhoto" src="https://placehold.co/100x100">
+
+<h3 id="cName">Student Name</h3>
+
+<p id="cCourse">Course</p>
+
+<p id="cId">ID Number</p>
+
+</div>
+
+<button onclick="window.print()">Print ID Card</button>
+
+<button onclick="downloadCard()">Download PNG</button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+
+// Page load hone par saved information wapas lana
+window.onload = function() {
+
+    document.getElementById("name").value =
+        localStorage.getItem("idName") || "";
+
+    document.getElementById("course").value =
+        localStorage.getItem("idCourse") || "";
+
+    document.getElementById("college").value =
+        localStorage.getItem("idCollege") || "";
+
+    document.getElementById("idno").value =
+        localStorage.getItem("idNumber") || "";
+
+    let savedPhoto = localStorage.getItem("idPhoto");
+
+    if (savedPhoto) {
+        document.getElementById("cPhoto").src = savedPhoto;
+    }
+
+    generate();
+};
+
+
+// ID Card generate + information save
+function generate() {
+
+    let name = document.getElementById("name").value;
+    let course = document.getElementById("course").value;
+    let college = document.getElementById("college").value;
+    let idno = document.getElementById("idno").value;
+
+    document.getElementById("cName").innerText =
+        name || "Student Name";
+
+    document.getElementById("cCourse").innerText =
+        course || "Course";
+
+    document.getElementById("cCollege").innerText =
+        college || "College Name";
+
+    document.getElementById("cId").innerText =
+        idno || "ID Number";
+
+    // Information browser me save
+    localStorage.setItem("idName", name);
+    localStorage.setItem("idCourse", course);
+    localStorage.setItem("idCollege", college);
+    localStorage.setItem("idNumber", idno);
+}
+
+
+// Photo select karne par save
+document.getElementById("photo").onchange = function(event) {
+
+    let file = event.target.files[0];
+
+    if (file) {
+
+        let reader = new FileReader();
+
+        reader.onload = function() {
+
+            document.getElementById("cPhoto").src =
+                reader.result;
+
+            // Photo browser me save
+            localStorage.setItem("idPhoto", reader.result);
+        };
+
+        reader.readAsDataURL(file);
+    }
+};
+
+
+// Download PNG
+function downloadCard() {
+
+    html2canvas(document.getElementById("card")).then(canvas => {
+
+        let link = document.createElement("a");
+
+        link.download = "My_ID_Card.png";
+
+        link.href = canvas.toDataURL();
+
+        link.click();
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

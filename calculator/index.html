@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Calculator</title>
+
+    <style>
+        body {
+            background: #dbeafe;
+            font-family: Arial;
+            text-align: center;
+            padding-top: 50px;
+        }
+
+        .calculator {
+            background: #172033;
+            width: 300px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        input {
+            width: 95%;
+            height: 55px;
+            font-size: 25px;
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        button {
+            width: 60px;
+            height: 55px;
+            margin: 3px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .equal {
+            background: lightgreen;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <h2 style="color:white">Calculator</h2>
+
+    <input type="text" id="display" value="0" readonly>
+
+    <br>
+
+    <button onclick="clearDisplay()">AC</button>
+    <button onclick="del()">DEL</button>
+    <button onclick="add('%')">%</button>
+    <button onclick="add('/')">÷</button>
+
+    <br>
+
+    <button onclick="add('7')">7</button>
+    <button onclick="add('8')">8</button>
+    <button onclick="add('9')">9</button>
+    <button onclick="add('*')">×</button>
+
+    <br>
+
+    <button onclick="add('4')">4</button>
+    <button onclick="add('5')">5</button>
+    <button onclick="add('6')">6</button>
+    <button onclick="add('-')">-</button>
+
+    <br>
+
+    <button onclick="add('1')">1</button>
+    <button onclick="add('2')">2</button>
+    <button onclick="add('3')">3</button>
+    <button onclick="add('+')">+</button>
+
+    <br>
+
+    <button onclick="add('0')">0</button>
+    <button onclick="add('.')">.</button>
+    <button class="equal" onclick="calculate()">=</button>
+
+</div>
+
+<script>
+
+let display = document.getElementById("display");
+
+function add(value) {
+    if(display.value === "0" || display.value === "Error") {
+        display.value = "";
+    }
+    display.value += value;
+}
+
+function clearDisplay() {
+    display.value = "0";
+}
+
+function del() {
+    display.value = display.value.slice(0,-1) || "0";
+}
+
+function calculate() {
+    try {
+        let expression = display.value;
+
+        if(!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+            throw Error();
+        }
+
+        let result = Function("return (" + expression + ")")();
+
+        display.value = Number.isFinite(result) ? result : "Error";
+
+    } catch {
+        display.value = "Error";
+    }
+}
+
+</script>
+
+</body>
+</html>
